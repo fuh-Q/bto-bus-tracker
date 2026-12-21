@@ -128,6 +128,43 @@ export async function importGtfs(filePath: string, date: Date): Promise<void> {
 
     // Before updating blocks, run an analyze
     await sql`ANALYZE blocks`;
+    
+    {
+        const stopLocationData = readline.createInterface({
+            input: fs.createReadStream(path.join(filePath, "stops.txt")),
+            crlfDelay: Infinity
+        });
+        
+        const promises = [];
+
+        let first = true;
+        for await (const line of stopLocationData) {
+            if (first) {
+                first = false;
+                continue; // skip header
+            }
+
+            const columns = line.split(',');
+            const stopId = columns[0]!;
+            const stopCode = columns[1]!;
+            const stopName = columns[2]!;
+            const lat = parseFloat(columns[5]!);
+            const lon = parseFloat(columns[6]!);
+            const locType = parseInt(columns[9] || "0");
+            const parent = columns[10]!;
+            const platform = columns[14]!;
+            
+            promises.push(sql`
+                INSERT INTO stop_locations (gtfs_version, stop_id, stop_code, stop_name, stop_lat, stop_lon, location_type, parent_station, platform_code)
+                VALUES (1, ${stopId}, ${stopCode}, ${stopName}, ${lat}, ${lon}, ${locType}, ${parent}, ${platform})
+            `);
+        }
+
+        await Promise.all(promises);
+        stopLocationData.close();
+    }
+    
+    console.log(`Successfully imported stop locations`);
 
     {
         const stopTimes = readline.createInterface({
@@ -208,6 +245,7 @@ export async function importGtfs(filePath: string, date: Date): Promise<void> {
         // Run an analyze now that a lot of data has just been added
         await sql`ANALYZE blocks`;
         await sql`ANALYZE stops`;
+        await sql`ANALYZE stop_locations`;
         await sql`ANALYZE calendar`;
         await sql`ANALYZE calendar_dates`;
     }

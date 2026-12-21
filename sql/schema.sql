@@ -53,6 +53,18 @@ CREATE TABLE IF NOT EXISTS stops (
     PRIMARY KEY (gtfs_version, trip_id, stop_id, stop_sequence)
 );
 
+CREATE TABLE IF NOT EXISTS stop_locations (
+    gtfs_version NUMERIC,
+    stop_id TEXT,
+    stop_code TEXT,
+    stop_name TEXT,
+    stop_lat DOUBLE PRECISION,
+    stop_lon DOUBLE PRECISION,
+    location_type INT,
+    parent_station TEXT,
+    platform_code TEXT
+);
+
 CREATE TABLE IF NOT EXISTS block_data (
     date DATE,
     trip_id TEXT,
@@ -139,6 +151,8 @@ CREATE INDEX IF NOT EXISTS blocks_trip_block_id ON blocks (trip_id, block_id);
 CREATE INDEX IF NOT EXISTS blocks_data_route ON blocks (route_id);
 
 CREATE INDEX IF NOT EXISTS stops_arrival_time ON stops (trip_id, arrival_time);
+
+CREATE INDEX IF NOT EXISTS stop_locations_lat_lon ON stop_locations (stop_lat, stop_lon);
 
 CREATE INDEX IF NOT EXISTS block_data_date_block_bus
 ON block_data (date, block_id, bus_id);
