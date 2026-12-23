@@ -43,8 +43,7 @@ async function endpoint(request: FastifyRequest<{Querystring: StopDeparturesQuer
         )
         
         SELECT jsonb_object_agg(g.route_id, g.directions_grouped) AS routes_grouped FROM (
-            SELECT d.route_id, jsonb_object_agg(d.destinations, d.all_trips) AS directions_grouped
-            FROM (
+            SELECT d.route_id, jsonb_object_agg(d.destinations, d.all_trips) AS directions_grouped FROM (
                 SELECT
                     r.route_id,
                     (SELECT string_agg(DISTINCT r.trip_headsign, ',')) AS destinations,
