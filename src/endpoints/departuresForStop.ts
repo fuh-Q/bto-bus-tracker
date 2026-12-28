@@ -31,9 +31,9 @@ async function endpoint(request: FastifyRequest<{Querystring: StopDeparturesQuer
     
     const rows = await sql`
         WITH service_day_trips AS (
-            SELECT route_id, trip_id, trip_headsign, route_direction, block_id, shape_id FROM blocks b WHERE b.gtfs_version = ${gtfsVersion}
+            SELECT route_id, trip_id, trip_headsign, route_direction, block_id, shape_id FROM blocks b
+            WHERE b.gtfs_version = ${gtfsVersion}
             AND b.service_id = ANY(${serviceIds}::text[])
-            AND b.route_id NOT IN ('1-350', '2-354', '4-354') -- want buses only
         ),
         flat_results AS (
             SELECT sdt.*, s.departure_time AS departure_time FROM service_day_trips sdt
